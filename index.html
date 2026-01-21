@@ -1,0 +1,1737 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+    <meta name="apple-mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+    <meta name="theme-color" content="#dc2626">
+    <title>نظام تحسين قائمة القطع - محترف</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            -webkit-tap-highlight-color: transparent;
+        }
+        html, body {
+            width: 100%;
+            height: 100%;
+            overflow: hidden;
+        }
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #fef2f2 0%, #ffffff 100%);
+            direction: rtl;
+            padding: 0;
+            margin: 0;
+            touch-action: manipulation;
+        }
+        .container {
+            max-width: 100%;
+            width: 100%;
+            height: 100%;
+            margin: 0 auto;
+            display: flex;
+            flex-direction: column;
+        }
+        header {
+            background: linear-gradient(to left, #dc2626, #991b1b);
+            color: white;
+            padding: max(10px, 1vh) 15px;
+            border-radius: 8px;
+            margin: max(8px, 1vh) 8px 0 8px;
+            box-shadow: 0 2px 4px rgba(0, 0, 0, 0.1);
+            flex-shrink: 0;
+        }
+        header h1 {
+            font-size: clamp(16px, 4vw, 24px);
+            margin-bottom: 4px;
+        }
+        header p {
+            font-size: clamp(10px, 2.5vw, 14px);
+            margin: 0;
+            opacity: 0.9;
+        }
+        .tabs {
+            display: flex;
+            gap: 4px;
+            margin: 0 8px 8px 8px;
+            flex-wrap: wrap;
+            flex-shrink: 0;
+            overflow-x: auto;
+            overflow-y: hidden;
+            -webkit-overflow-scrolling: touch;
+            padding-bottom: 4px;
+        }
+        .tabs::-webkit-scrollbar {
+            height: 3px;
+        }
+        .tabs::-webkit-scrollbar-track {
+            background: #f1f5f9;
+            border-radius: 3px;
+        }
+        .tabs::-webkit-scrollbar-thumb {
+            background: #cbd5e1;
+            border-radius: 3px;
+        }
+        .tab-btn {
+            padding: max(8px, 1vh) max(10px, 1.5vw);
+            background: white;
+            border: 2px solid #d1d5db;
+            border-radius: 6px;
+            cursor: pointer;
+            font-weight: 600;
+            transition: all 0.3s;
+            font-size: clamp(11px, 2.5vw, 13px);
+            white-space: nowrap;
+            flex-shrink: 0;
+            min-height: 36px;
+        }
+        .tab-btn:active {
+            transform: scale(0.95);
+        }
+        .tab-btn:hover {
+            border-color: #dc2626;
+            color: #dc2626;
+        }
+        .tab-btn.active {
+            background: #dc2626;
+            color: white;
+            border-color: #dc2626;
+        }
+        .tab-content {
+            display: none;
+            background: white;
+            border-radius: 8px;
+            padding: max(12px, 1.5vh) 15px;
+            margin: 0 8px;
+            box-shadow: 0 2px 4px rgba(0, 0, 0, 0.1);
+            animation: fadeIn 0.3s;
+            flex: 1;
+            overflow-y: auto;
+            -webkit-overflow-scrolling: touch;
+        }
+        .tab-content.active {
+            display: flex;
+            flex-direction: column;
+        }
+        @keyframes fadeIn {
+            from { opacity: 0; }
+            to { opacity: 1; }
+        }
+        .btn {
+            padding: max(8px, 1vh) max(12px, 2vw);
+            border: none;
+            border-radius: 6px;
+            cursor: pointer;
+            font-weight: 600;
+            transition: all 0.3s;
+            font-size: clamp(12px, 2.5vw, 14px);
+            min-height: 36px;
+            white-space: nowrap;
+            user-select: none;
+        }
+        .btn:active {
+            transform: scale(0.95);
+        }
+        .btn-primary {
+            background: #dc2626;
+            color: white;
+        }
+        .btn-primary:hover {
+            background: #b91c1c;
+        }
+        .btn-secondary {
+            background: #6b7280;
+            color: white;
+        }
+        .btn-success {
+            background: #16a34a;
+            color: white;
+        }
+        .btn-danger {
+            background: #ef4444;
+            color: white;
+        }
+        .input-group {
+            margin-bottom: max(8px, 1vh);
+            display: flex;
+            gap: 6px;
+            align-items: center;
+            flex-wrap: wrap;
+            flex-shrink: 0;
+        }
+        .input-group label {
+            flex-shrink: 0;
+            font-weight: 600;
+            min-width: 80px;
+            font-size: clamp(11px, 2.5vw, 12px);
+        }
+        input, select, textarea {
+            padding: max(6px, 0.5vh) 10px;
+            border: 2px solid #d1d5db;
+            border-radius: 4px;
+            font-size: clamp(12px, 2.5vw, 13px);
+            min-height: 36px;
+            flex: 1;
+            min-width: 100px;
+            -webkit-appearance: none;
+            appearance: none;
+        }
+        input:focus, select:focus {
+            border-color: #dc2626;
+            outline: none;
+        }
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            margin: max(6px, 0.5vh) 0;
+            font-size: clamp(11px, 2vw, 12px);
+        }
+        thead {
+            background: #f3f4f6;
+            border-bottom: 2px solid #d1d5db;
+            position: sticky;
+            top: 0;
+            z-index: 10;
+        }
+        th {
+            padding: max(6px, 0.5vh) 8px;
+            text-align: right;
+            font-weight: 600;
+            color: #374151;
+            font-size: clamp(10px, 2vw, 11px);
+        }
+        td {
+            padding: max(6px, 0.5vh) 8px;
+            border-bottom: 1px solid #e5e7eb;
+            font-size: clamp(10px, 2vw, 11px);
+        }
+        td input {
+            width: 100%;
+            padding: 4px;
+        }
+        tr:hover {
+            background: #f9fafb;
+        }
+        .action-btn {
+            padding: 4px 8px;
+            font-size: clamp(10px, 2vw, 11px);
+            margin-left: 5px;
+        }
+        .canvas-area {
+            background: #f9fafb;
+            border: 2px solid #d1d5db;
+            border-radius: 6px;
+            padding: max(10px, 1vh);
+            margin: max(8px, 0.5vh) 0;
+            min-height: 200px;
+            flex: 1;
+            display: flex;
+            flex-direction: column;
+        }
+        canvas {
+            border: 1px solid #d1d5db;
+            background: white;
+            border-radius: 6px;
+            max-width: 100%;
+            touch-action: none;
+        }
+        .section-title {
+            font-size: clamp(13px, 3vw, 14px);
+            font-weight: bold;
+            color: #1f2937;
+            margin: 0 0 max(8px, 1vh) 0;
+            padding-bottom: 6px;
+            border-bottom: 2px solid #dc2626;
+            flex-shrink: 0;
+        }
+        .grid-2 {
+            display: grid;
+            grid-template-columns: 1fr;
+            gap: max(20px, 1.5vh);
+        }
+        @media (min-width: 768px) {
+            .grid-2 {
+                grid-template-columns: 1fr 1fr;
+                gap: max(20px, 2vh);
+            }
+        }
+        @media (max-width: 768px) {
+            .grid-2 {
+                grid-template-columns: 1fr;
+            }
+        }
+        .success-msg {
+            background: #dcfce7;
+            border: 1px solid #86efac;
+            color: #166534;
+            padding: max(12px, 1vh);
+            border-radius: 6px;
+            margin-bottom: 15px;
+            font-size: clamp(12px, 2.5vw, 13px);
+        }
+        .error-msg {
+            background: #fee2e2;
+            border: 1px solid #fca5a5;
+            color: #991b1b;
+            padding: max(12px, 1vh);
+            border-radius: 6px;
+            margin-bottom: 15px;
+            font-size: clamp(12px, 2.5vw, 13px);
+        }
+        .stats-box {
+            background: #f0f9ff;
+            border: 2px solid #dbeafe;
+            border-radius: 8px;
+            padding: max(15px, 1.5vh);
+            margin: max(10px, 1vh) 0;
+        }
+        .stat-row {
+            display: flex;
+            justify-content: space-between;
+            padding: 5px 0;
+        }
+        .stat-label {
+            font-weight: 600;
+        }
+        .stat-value {
+            color: #dc2626;
+            font-weight: bold;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <header>
+            <h1>📋 نظام تحسين قائمة القطع - الإصدار الاحترافي</h1>
+            <p>إدارة شاملة للأصناف والألواح والقطع مع التحسين التلقائي</p>
+        </header>
+
+        <div class="tabs">
+            <button class="tab-btn active" onclick="switchTab('items-data', this)">🏷️ بيانات الأصناف</button>
+            <button class="tab-btn" onclick="switchTab('sheets', this)">📦 الألواح</button>
+            <button class="tab-btn" onclick="switchTab('reference', this)">📚 مرجع الأصناف</button>
+            <button class="tab-btn" onclick="switchTab('cutting', this)">✂️ القطع والتحسين</button>
+            <button class="tab-btn" onclick="switchTab('used-items', this)">✓ الأصناف المستخدمة</button>
+            <button class="tab-btn" onclick="switchTab('waste', this)">📌 الفضالات</button>
+        </div>
+
+        <!-- Tab: Items Data -->
+        <div id="items-data" class="tab-content active">
+            <div class="section-title">🏷️ بيانات الأصناف (الصنف، الطول، العرض، السمك)</div>
+            
+            <div class="input-group">
+                <label>استيراد من Excel:</label>
+                <input type="file" id="itemsImport" accept=".xlsx,.xls">
+                <button class="btn btn-primary" onclick="importItemsFromExcel()">📥 استيراد</button>
+                <button class="btn btn-info" onclick="exportItemsToExcel()" style="background-color: #0ea5e9;">📤 تصدير</button>
+            </div>
+
+            <div class="input-group">
+                <label>الصنف:</label>
+                <input type="text" id="itemName" placeholder="مثال: حديد 1010">
+                <label>الطول (سم):</label>
+                <input type="number" id="itemLength" placeholder="سم">
+                <label>العرض (سم):</label>
+                <input type="number" id="itemWidth" placeholder="سم">
+                <label>السمك (سم):</label>
+                <input type="number" id="itemThickness" placeholder="سم">
+                <button class="btn btn-success" onclick="addItem()">➕ إضافة</button>
+            </div>
+
+            <table>
+                <thead>
+                    <tr>
+                        <th>الصنف</th>
+                        <th>الطول (سم)</th>
+                        <th>العرض (سم)</th>
+                        <th>السمك (سم)</th>
+                        <th>الكثافة</th>
+                        <th>الإجراءات</th>
+                    </tr>
+                </thead>
+                <tbody id="itemsTable">
+                </tbody>
+            </table>
+        </div>
+
+        <!-- Tab: Sheets -->
+        <div id="sheets" class="tab-content">
+            <div class="section-title">📦 الألواح (الصنف، الطول، العرض، السمك)</div>
+            
+            <div class="input-group">
+                <label>الصنف:</label>
+                <input type="text" id="sheetName" placeholder="مثال: لوح فولاذي">
+                <label>الطول (سم):</label>
+                <input type="number" id="sheetLength" placeholder="سم">
+                <label>العرض (سم):</label>
+                <input type="number" id="sheetWidth" placeholder="سم">
+                <label>السمك (سم):</label>
+                <input type="number" id="sheetThickness" placeholder="سم">
+                <label>الكمية:</label>
+                <input type="number" id="sheetsTabQty" placeholder="كمية" min="1">
+                <label>التاريخ:</label>
+                <input type="date" id="sheetDate">
+                <button class="btn btn-success" onclick="addSheet()">➕ إضافة</button>
+                <button class="btn btn-info" onclick="exportSheetsToExcel()" style="background-color: #0ea5e9;">📤 تصدير</button>
+                <button class="btn btn-danger" onclick="resetDatabase()">🔄 مسح البيانات</button>
+            </div>
+
+            <table>
+                <thead>
+                    <tr>
+                        <th>الصنف</th>
+                        <th>الطول (سم)</th>
+                        <th>العرض (سم)</th>
+                        <th>السمك (سم)</th>
+                        <th>الكمية</th>
+                        <th>التاريخ</th>
+                        <th>الإجراءات</th>
+                    </tr>
+                </thead>
+                <tbody id="sheetsTable">
+                </tbody>
+            </table>
+        </div>
+
+        <!-- Tab: Reference Items -->
+        <div id="reference" class="tab-content">
+            <div class="section-title">📚 مرجع الأصناف الكاملة</div>
+            
+            <div class="input-group">
+                <button class="btn btn-primary" onclick="exportReferenceToExcel()">📥 تصدير إلى Excel</button>
+                <input type="file" id="referenceImport" accept=".xlsx,.xls">
+                <button class="btn btn-primary" onclick="importReferenceFromExcel()">📤 استيراد من Excel</button>
+            </div>
+
+            <table>
+                <thead>
+                    <tr>
+                        <th>الصنف</th>
+                        <th>الطول (سم)</th>
+                        <th>العرض (سم)</th>
+                        <th>السمك (سم)</th>
+                        <th>الكثافة</th>
+                        <th>الإجراءات</th>
+                    </tr>
+                </thead>
+                <tbody id="referenceTable">
+                </tbody>
+            </table>
+        </div>
+
+        <!-- Tab: Cutting -->
+        <div id="cutting" class="tab-content">
+            <div class="section-title">✂️ القطع والتحسين</div>
+            
+            <div class="grid-2">
+                <div>
+                    <h3>اختر اللوح:</h3>
+                    <div class="input-group" style="flex-direction: column; gap: 5px;">
+                        <select id="sheetSelector" onchange="onSheetSelected()">
+                            <option value="">-- اختر لوح --</option>
+                            <option value="sheet_999999">📄 لوح اختبار (100×100) - الكمية: 10</option>
+                        </select>
+                        <label>الكمية المتاحة:</label>
+                        <input type="number" id="availableQty" value="1" min="1" readonly style="background: #f0f0f0; cursor: not-allowed;">
+                        <label>عدد الألواح المراد استهلاكها:</label>
+                        <input type="number" id="cuttingSheetQty" value="1" min="1">
+                    </div>
+                </div>
+                <div>
+                    <h3>اختر الصنف:</h3>
+                    <div class="input-group" style="flex-direction: column; gap: 5px;">
+                        <select id="itemSelector" onchange="onItemSelected()">
+                            <option value="">-- اختر صنف --</option>
+                        </select>
+                        <label>الكمية المطلوبة:</label>
+                        <input type="number" id="itemQty" value="1" min="1">
+                        <button class="btn btn-success" onclick="addItemToCutting()">➕ إضافة للقطع</button>
+                    </div>
+                </div>
+            </div>
+
+            <div class="canvas-area" style="display: flex; flex-direction: column; gap: 15px;">
+                <h3>عرض القطع (التخطيط المرئي):</h3>
+                <canvas id="cuttingCanvas" style="border: 2px solid #4f46e5; margin: 0; background: white; width: 100%; max-width: 100%; display: block; min-height: 400px;"></canvas>
+            </div>
+
+            <div class="input-group">
+                <button class="btn btn-primary" onclick="validateCutting()">✓ التحقق والنقل</button>
+                <button class="btn btn-secondary" onclick="resetCutting()">🔄 إعادة تعيين</button>
+            </div>
+
+            <div id="cuttingStats" class="stats-box">
+                <div class="stat-row">
+                    <span class="stat-label">المساحة المتاحة:</span>
+                    <span class="stat-value" id="availableArea">0</span>
+                </div>
+                <div class="stat-row">
+                    <span class="stat-label">المساحة المستخدمة:</span>
+                    <span class="stat-value" id="usedArea">0</span>
+                </div>
+                <div class="stat-row">
+                    <span class="stat-label">الفاقد:</span>
+                    <span class="stat-value" id="wasteArea">0</span>
+                </div>
+                <div class="stat-row">
+                    <span class="stat-label">النسبة:</span>
+                    <span class="stat-value" id="utilization">0%</span>
+                </div>
+            </div>
+        </div>
+
+        <!-- Tab: Used Items -->
+        <div id="used-items" class="tab-content">
+            <div class="section-title">✓ الأصناف المستخدمة (بعد التحقق)</div>
+            
+            <table>
+                <thead>
+                    <tr>
+                        <th>الصنف</th>
+                        <th>الطول (سم)</th>
+                        <th>العرض (سم)</th>
+                        <th>السمك (سم)</th>
+                        <th>الكمية المستخدمة</th>
+                    </tr>
+                </thead>
+                <tbody id="usedItemsTable">
+                </tbody>
+            </table>
+        </div>
+
+        <!-- Tab: Waste -->
+        <div id="waste" class="tab-content">
+            <div class="section-title">📌 الفضالات (المتاحة للتقطيع)</div>
+            <button class="btn btn-info" onclick="exportWasteToExcel()" style="background-color: #0ea5e9; margin-bottom: 10px;">📤 تصدير الفضالات</button>
+            
+            <table>
+                <thead>
+                    <tr>
+                        <th>اللوح الأصلي</th>
+                        <th>الأبعاد (طول×عرض)</th>
+                        <th>الكمية</th>
+                        <th>المساحة</th>
+                        <th>الإجراء</th>
+                    </tr>
+                </thead>
+                <tbody id="wasteTable">
+                </tbody>
+            </table>
+            
+            <div class="section-title" style="margin-top: 20px;">📊 الفضالات من عمليات التقطيع</div>
+            <table>
+                <thead>
+                    <tr>
+                        <th>الصنف</th>
+                        <th>اللوح (طول×عرض)</th>
+                        <th>الفاقد (طول×عرض)</th>
+                        <th>المساحة (سم²)</th>
+                        <th>النسبة %</th>
+                    </tr>
+                </thead>
+                <tbody id="wasteHistoryTable">
+                </tbody>
+            </table>
+        </div>
+    </div>
+
+    <script>
+        // Data Storage
+        let itemsData = [];
+        let sheetsData = [];
+        let cuttingSession = {
+            currentSheet: null,
+            items: [],
+            layout: []
+        };
+        let usedItems = [];
+        let wasteData = []; // Waste history from cutting
+        let availableWaste = []; // Available waste pieces for cutting
+
+        // Tab Switching - MUST be outside DOMContentLoaded
+        function switchTab(tabName, btn) {
+            document.querySelectorAll('.tab-content').forEach(tab => tab.classList.remove('active'));
+            document.querySelectorAll('.tab-btn').forEach(button => button.classList.remove('active'));
+            document.getElementById(tabName).classList.add('active');
+            btn.classList.add('active');
+        }
+
+        // Initialize
+        document.addEventListener('DOMContentLoaded', () => {
+            loadFromStorage();
+            
+            // TEST DATA
+            if (sheetsData.length === 0) {
+                sheetsData = [{
+                    id: 999999,
+                    name: 'لوح اختبار',
+                    length: 100,
+                    width: 100,
+                    thickness: 0.05,
+                    quantity: 10,
+                    date: '21/1/2026'
+                }];
+            }
+            
+            displayItems();
+            displaySheets();
+            displayReference();
+            displayUsedItems();
+            displayWaste();
+            populateSelectors();
+            document.getElementById('sheetDate').valueAsDate = new Date();
+        });
+
+        // Storage
+        // Database Management using localStorage (simpler and more reliable)
+        // Mobile Detection & Optimization
+        const isMobile = /Android|webOS|iPhone|iPad|iPod|BlackBerry|IEMobile|Opera Mini/i.test(navigator.userAgent);
+        const isIOS = /iPad|iPhone|iPod/.test(navigator.userAgent);
+        
+        // Prevent zoom on input focus (iOS)
+        if (isIOS) {
+            document.addEventListener('touchstart', function(e) {
+                if (e.target.tagName.match(/input|select|textarea/i)) {
+                    e.target.style.fontSize = '16px';
+                }
+            });
+        }
+
+        // Improve touch responsiveness
+        document.addEventListener('touchend', function() {
+            document.activeElement?.blur();
+        });
+
+        function saveToStorage() {
+            try {
+                localStorage.setItem('itemsData', JSON.stringify(itemsData));
+                localStorage.setItem('sheetsData', JSON.stringify(sheetsData));
+                localStorage.setItem('usedItems', JSON.stringify(usedItems));
+                localStorage.setItem('wasteData', JSON.stringify(wasteData));
+                localStorage.setItem('availableWaste', JSON.stringify(availableWaste));
+            } catch (error) {
+                alert('❌ خطأ في حفظ البيانات: ' + error);
+            }
+        }
+
+        function loadFromStorage() {
+            try {
+                itemsData = JSON.parse(localStorage.getItem('itemsData')) || [];
+                sheetsData = JSON.parse(localStorage.getItem('sheetsData')) || [];
+                usedItems = JSON.parse(localStorage.getItem('usedItems')) || [];
+                wasteData = JSON.parse(localStorage.getItem('wasteData')) || [];
+                availableWaste = JSON.parse(localStorage.getItem('availableWaste')) || [];
+                console.log('Data loaded from localStorage', {itemsData, sheetsData});
+            } catch (error) {
+                console.error('Error loading from localStorage:', error);
+                itemsData = [];
+                sheetsData = [];
+                usedItems = [];
+                wasteData = [];
+                availableWaste = [];
+            }
+        }
+
+        // Items Management
+        function addItem() {
+            const name = document.getElementById('itemName').value.trim();
+            const length = parseFloat(document.getElementById('itemLength').value);
+            const width = parseFloat(document.getElementById('itemWidth').value);
+            const thickness = parseFloat(document.getElementById('itemThickness').value);
+
+            if (!name || !length || !width || !thickness) {
+                alert('يرجى ملء جميع الحقول');
+                return;
+            }
+
+            // Check if item with same specs already exists
+            const existingItem = itemsData.find(item => 
+                item.name === name && 
+                item.length === length && 
+                item.width === width && 
+                item.thickness === thickness
+            );
+
+            if (existingItem) {
+                alert('✅ البند موجود بالفعل - تم تحديثه');
+                existingItem.id = Date.now();  // Update ID to mark as modified
+            } else {
+                itemsData.push({
+                    id: Date.now(),
+                    name,
+                    length,
+                    width,
+                    thickness,
+                    density: 7.8
+                });
+            }
+
+            document.getElementById('itemName').value = '';
+            document.getElementById('itemLength').value = '';
+            document.getElementById('itemWidth').value = '';
+            document.getElementById('itemThickness').value = '';
+
+            saveToStorage();
+            displayItems();
+            populateSelectors();
+        }
+
+        function displayItems() {
+            const tbody = document.getElementById('itemsTable');
+            tbody.innerHTML = itemsData.map(item => `
+                <tr>
+                    <td>${item.name}</td>
+                    <td>${item.length}</td>
+                    <td>${item.width}</td>
+                    <td>${item.thickness}</td>
+                    <td>${item.density}</td>
+                    <td>
+                        <button class="btn btn-danger action-btn" onclick="deleteItem(${item.id})">🗑️ حذف</button>
+                    </td>
+                </tr>
+            `).join('');
+
+            displayReference();
+        }
+
+        function deleteItem(id) {
+            itemsData = itemsData.filter(item => item.id !== id);
+            saveToStorage();
+            displayItems();
+            populateSelectors();
+        }
+
+        // Sheets Management
+        function addSheet() {
+            const name = document.getElementById('sheetName').value.trim();
+            const length = parseFloat(document.getElementById('sheetLength').value);
+            const width = parseFloat(document.getElementById('sheetWidth').value);
+            const thickness = parseFloat(document.getElementById('sheetThickness').value);
+            const date = document.getElementById('sheetDate').value;
+            const qty = parseInt(document.getElementById('sheetsTabQty').value) || 1;
+            
+            console.log('Adding sheet:', {name, length, width, thickness, date, qty});
+
+            if (!name || !length || !width || !thickness) {
+                alert('يرجى ملء جميع الحقول');
+                return;
+            }
+
+            // Check if sheet with same specs already exists
+            const existingSheet = sheetsData.find(sheet =>
+                sheet.name === name &&
+                sheet.length === length &&
+                sheet.width === width &&
+                sheet.thickness === thickness
+            );
+
+            if (existingSheet) {
+                existingSheet.quantity = (existingSheet.quantity || 0) + qty;
+                console.log('Sheet exists - updated quantity to:', existingSheet.quantity);
+                alert('✅ اللوح موجود - تم إضافة الكمية');
+            } else {
+                sheetsData.push({
+                    id: Date.now(),
+                    name,
+                    length,
+                    width,
+                    thickness,
+                    date,
+                    quantity: qty,
+                    available: true
+                });
+            }
+
+            document.getElementById('sheetName').value = '';
+            document.getElementById('sheetLength').value = '';
+            document.getElementById('sheetWidth').value = '';
+            document.getElementById('sheetThickness').value = '';
+            document.getElementById('sheetsTabQty').value = '';
+
+            saveToStorage();
+            displaySheets();
+            populateSelectors();
+            if (!existingSheet) {
+                alert('تم إضافة اللوح بنجاح!');
+            }
+        }
+
+        function displaySheets() {
+            const tbody = document.getElementById('sheetsTable');
+            // Filter sheets to show only those with quantity > 0
+            tbody.innerHTML = sheetsData
+                .filter(sheet => (sheet.quantity || 0) > 0)
+                .map(sheet => `
+                <tr>
+                    <td>${sheet.name}</td>
+                    <td>${sheet.length}</td>
+                    <td>${sheet.width}</td>
+                    <td>${sheet.thickness}</td>
+                    <td>${sheet.quantity || 1}</td>
+                    <td>${sheet.date}</td>
+                    <td>
+                        <button class="btn btn-danger action-btn" onclick="deleteSheet(${sheet.id})">🗑️ حذف</button>
+                    </td>
+                </tr>
+            `).join('');
+        }
+
+        function deleteSheet(id) {
+            sheetsData = sheetsData.filter(sheet => sheet.id !== id);
+            saveToStorage();
+            displaySheets();
+            populateSelectors();
+        }
+
+        function resetDatabase() {
+            if (confirm('هل أنت متأكد من رغبتك في مسح جميع البيانات؟ لا يمكن التراجع عن هذا الإجراء')) {
+                itemsData = [];
+                sheetsData = [];
+                cuttingSession = {
+                    currentSheet: null,
+                    items: [],
+                    layout: []
+                };
+                usedItems = [];
+                wasteData = [];
+                availableWaste = [];
+                saveToStorage();
+                displayItems();
+                displaySheets();
+                displayReference();
+                displayUsedItems();
+                displayWaste();
+                populateSelectors();
+                resetCutting();
+                alert('تم مسح جميع البيانات بنجاح');
+            }
+        }
+
+        // Reference Display
+        function displayReference() {
+            const tbody = document.getElementById('referenceTable');
+            tbody.innerHTML = itemsData.map(item => `
+                <tr>
+                    <td>${item.name}</td>
+                    <td>${item.length}</td>
+                    <td>${item.width}</td>
+                    <td>${item.thickness}</td>
+                    <td>${item.density}</td>
+                    <td>
+                        <button class="btn btn-danger action-btn" onclick="deleteItem(${item.id})">🗑️ حذف</button>
+                    </td>
+                </tr>
+            `).join('');
+        }
+
+        // Populate Selectors
+        function populateSelectors() {
+            const sheetSelector = document.getElementById('sheetSelector');
+            const itemSelector = document.getElementById('itemSelector');
+            
+            if (!sheetSelector || !itemSelector) return;
+
+            console.log('populateSelectors called');
+            console.log('sheetsData count:', sheetsData.length, 'sheets:', sheetsData);
+            console.log('availableWaste count:', availableWaste.length, 'waste:', availableWaste);
+
+            // Clear and rebuild sheet combobox
+            sheetSelector.innerHTML = '';
+            
+            // Add default option
+            let option = document.createElement('option');
+            option.value = '';
+            option.text = '-- اختر لوح --';
+            sheetSelector.appendChild(option);
+            
+            // Add sheets with quantity > 0
+            sheetsData.forEach(s => {
+                if ((s.quantity || 0) > 0) {
+                    let option = document.createElement('option');
+                    option.value = 'sheet_' + s.id;
+                    option.text = `📄 ${s.name} (${s.length}×${s.width}) - الكمية: ${s.quantity}`;
+                    sheetSelector.appendChild(option);
+                }
+            });
+            
+            // Add waste group
+            if (availableWaste.length > 0) {
+                let optgroup = document.createElement('optgroup');
+                optgroup.label = '--- الفضالات ---';
+                availableWaste.forEach(w => {
+                    let option = document.createElement('option');
+                    option.value = 'waste_' + w.id;
+                    option.text = `♻️ ${w.originalSheet} - الكمية: ${w.quantity}`;
+                    optgroup.appendChild(option);
+                });
+                sheetSelector.appendChild(optgroup);
+            }
+
+            // Clear and rebuild items combobox
+            itemSelector.innerHTML = '';
+            
+            // Add default option
+            let itemOption = document.createElement('option');
+            itemOption.value = '';
+            itemOption.text = '-- اختر صنف --';
+            itemSelector.appendChild(itemOption);
+            
+            itemsData.forEach(i => {
+                let option = document.createElement('option');
+                option.value = i.id;
+                option.text = `${i.name} (${i.length}×${i.width})`;
+                itemSelector.appendChild(option);
+            });
+        }
+
+        // Cutting Management
+        function onSheetSelected() {
+            const selector = document.getElementById('sheetSelector').value;
+            console.log('Sheet selected:', selector);
+            
+            cuttingSession.currentSheet = null;
+            cuttingSession.items = [];
+            cuttingSession.layout = [];
+            
+            // Check if it's a full sheet or waste
+            if (selector.startsWith('sheet_')) {
+                const sheetId = parseInt(selector.replace('sheet_', ''));
+                console.log('Looking for sheet with ID:', sheetId);
+                cuttingSession.currentSheet = sheetsData.find(s => s.id === sheetId) || null;
+                if (cuttingSession.currentSheet) {
+                    console.log('Sheet found:', cuttingSession.currentSheet);
+                    document.getElementById('availableQty').value = cuttingSession.currentSheet.quantity || 1;
+                }
+            } else if (selector.startsWith('waste_')) {
+                const wasteId = parseFloat(selector.replace('waste_', ''));  // Use parseFloat for waste IDs
+                console.log('Looking for waste with ID:', wasteId, 'Available waste:', availableWaste);
+                const waste = availableWaste.find(w => w.id === wasteId);
+                console.log('Waste found:', waste);
+                
+                if (waste) {
+                    cuttingSession.currentSheet = {
+                        id: waste.id,
+                        name: waste.originalSheet,
+                        length: waste.length,
+                        width: waste.width,
+                        thickness: waste.thickness || 0,
+                        quantity: waste.quantity,
+                        isWaste: true,
+                        wasteId: wasteId
+                    };
+                    console.log('Current sheet set to waste:', cuttingSession.currentSheet);
+                    document.getElementById('availableQty').value = waste.quantity || 1;
+                } else {
+                    console.error('Waste not found! availableWaste:', availableWaste);
+                }
+            }
+            
+            if (cuttingSession.currentSheet) {
+                console.log('Final currentSheet:', cuttingSession.currentSheet);
+            } else {
+                console.log('currentSheet is still null!');
+                document.getElementById('availableQty').value = 1;
+            }
+            
+            updateCuttingDisplay();
+        }
+
+        function onItemSelected() {
+            const itemId = parseInt(document.getElementById('itemSelector').value);
+            const item = itemsData.find(i => i.id === itemId);
+            if (item) {
+                console.log('Item selected:', item);
+            }
+        }
+
+        function addItemToCutting() {
+            if (!cuttingSession.currentSheet) {
+                alert('اختر لوح أولاً');
+                return;
+            }
+
+            const itemId = parseInt(document.getElementById('itemSelector').value);
+            const qty = parseInt(document.getElementById('itemQty').value) || 1;
+            const item = itemsData.find(i => i.id === itemId);
+
+            if (!item) {
+                alert('اختر صنف');
+                return;
+            }
+
+            // Check if item can fit in sheet
+            if (item.length > cuttingSession.currentSheet.length || item.width > cuttingSession.currentSheet.width) {
+                alert('✗ خطأ: الصنف لا يمكنه الدخول في اللوح!\nأبعاد الصنف: ' + item.length + '×' + item.width + ' سم\nأبعاد اللوح: ' + cuttingSession.currentSheet.length + '×' + cuttingSession.currentSheet.width + ' سم');
+                return;
+            }
+
+            // Check if item fits in remaining space
+            const sheet = cuttingSession.currentSheet;
+            const totalItemArea = item.length * item.width * qty;
+            const sheetArea = sheet.length * sheet.width;
+            let usedArea = 0;
+            
+            cuttingSession.items.forEach(i => {
+                usedArea += (i.length * i.width * i.quantity);
+            });
+            
+            if (usedArea + totalItemArea > sheetArea) {
+                alert('⚠ تحذير: الصنف قد لا يدخل بالكامل في المساحة المتبقية!\nالمساحة المستخدمة: ' + usedArea.toFixed(2) + ' سم²\nمساحة الصنف: ' + totalItemArea.toFixed(2) + ' سم²\nالمساحة الكلية: ' + sheetArea.toFixed(2) + ' سم²');
+            }
+
+            cuttingSession.items.push({
+                ...item,
+                quantity: qty
+            });
+
+            updateCuttingDisplay();
+            document.getElementById('itemQty').value = 1;
+        }
+
+        function updateCuttingDisplay() {
+            updateCuttingStats();
+            populateSelectors(); // Refresh item selector to filter items that no longer fit
+            drawCuttingLayout();
+        }
+
+        function updateCuttingStats() {
+            if (!cuttingSession.currentSheet) return;
+
+            const sheet = cuttingSession.currentSheet;
+            const availableArea = sheet.length * sheet.width;
+            let usedArea = 0;
+
+            cuttingSession.items.forEach(item => {
+                usedArea += (item.length * item.width * item.quantity);
+            });
+
+            const wasteArea = availableArea - usedArea;
+            const utilization = ((usedArea / availableArea) * 100).toFixed(1);
+
+            document.getElementById('availableArea').textContent = (availableArea).toFixed(2);
+            document.getElementById('usedArea').textContent = (usedArea).toFixed(2);
+            document.getElementById('wasteArea').textContent = (wasteArea).toFixed(2);
+            document.getElementById('utilization').textContent = utilization + '%';
+        }
+
+        function drawCuttingLayout() {
+            const canvas = document.getElementById('cuttingCanvas');
+            if (!canvas) return;
+            
+            const container = canvas.parentElement;
+            canvas.width = Math.max(container.clientWidth - 30, 400);
+            canvas.height = Math.max(container.clientHeight - 100, 400);
+            
+            const ctx = canvas.getContext('2d');
+            ctx.clearRect(0, 0, canvas.width, canvas.height);
+
+            if (!cuttingSession.currentSheet) {
+                ctx.fillStyle = '#e5e7eb';
+                ctx.fillRect(0, 0, canvas.width, canvas.height);
+                ctx.fillStyle = '#6b7280';
+                ctx.font = 'bold 20px Arial';
+                ctx.textAlign = 'center';
+                ctx.textBaseline = 'middle';
+                ctx.fillText('اختر لوح لعرض التخطيط', canvas.width / 2, canvas.height / 2);
+                return;
+            }
+
+            const sheet = cuttingSession.currentSheet;
+            const padding = 30;
+            const maxWidth = canvas.width - (padding * 2);
+            const maxHeight = canvas.height - (padding * 2) - 40;
+            
+            const scaleX = maxWidth / sheet.length;
+            const scaleY = maxHeight / sheet.width;
+            const scale = Math.min(scaleX, scaleY, 1);
+            
+            const sheetWidth = sheet.length * scale;
+            const sheetHeight = sheet.width * scale;
+            const startX = (canvas.width - sheetWidth) / 2;
+            const startY = padding + 30;
+
+            // Draw sheet background
+            const bgColor = sheet.isWaste ? '#fee2e2' : '#e0e7ff';
+            const borderColor = sheet.isWaste ? '#dc2626' : '#4f46e5';
+            
+            ctx.fillStyle = bgColor;
+            ctx.fillRect(startX, startY, sheetWidth, sheetHeight);
+            ctx.strokeStyle = borderColor;
+            ctx.lineWidth = 3;
+            ctx.strokeRect(startX, startY, sheetWidth, sheetHeight);
+            
+            // Sheet label
+            ctx.fillStyle = borderColor;
+            ctx.font = 'bold 14px Arial';
+            ctx.textAlign = 'center';
+            ctx.textBaseline = 'bottom';
+            const label = sheet.isWaste ? 
+                '🔴 فاضلة - ' + sheet.name + ' (' + sheet.length + '×' + sheet.width + ' سم)' :
+                sheet.name + ' (' + sheet.length + '×' + sheet.width + ' سم)';
+            ctx.fillText(label, canvas.width / 2, startY - 5);
+
+            // If it's waste but HAS items, draw it like a regular sheet
+            if (sheet.isWaste && (!cuttingSession.items || cuttingSession.items.length === 0)) {
+                // Empty waste - just draw as simple rectangle
+                ctx.fillStyle = 'rgba(239, 68, 68, 0.2)';
+                ctx.fillRect(startX, startY, sheetWidth, sheetHeight);
+                ctx.strokeStyle = '#dc2626';
+                ctx.lineWidth = 2;
+                ctx.setLineDash([5, 5]);
+                ctx.strokeRect(startX, startY, sheetWidth, sheetHeight);
+                ctx.setLineDash([]);
+                
+                ctx.fillStyle = '#dc2626';
+                ctx.font = 'bold 20px Arial';
+                ctx.textAlign = 'center';
+                ctx.textBaseline = 'middle';
+                ctx.fillText('قطعة فاضلة', canvas.width / 2, startY + sheetHeight / 2);
+                return;
+            }
+
+            // Draw cutting items layout (for regular sheets AND waste with items)
+            const colors = ['#fee2e2', '#dbeafe', '#dcfce7', '#fef3c7', '#f3e8ff', '#fce7f3', '#e0e7ff'];
+            let y = startY;
+            let rowHeight = 0;
+            let x = startX;
+            let itemsDrawn = 0;
+
+            cuttingSession.items.forEach((item, idx) => {
+                for (let i = 0; i < item.quantity; i++) {
+                    const itemWidth = item.length * scale;
+                    const itemHeight = item.width * scale;
+
+                    // Check if item fits in current row
+                    if (x + itemWidth > startX + sheetWidth) {
+                        x = startX;
+                        y += rowHeight || itemHeight;
+                        rowHeight = 0;
+                    }
+                    
+                    // Check if item fits vertically
+                    if (y + itemHeight > startY + sheetHeight) {
+                        // Draw overflow indicator
+                        ctx.fillStyle = '#dc2626';
+                        ctx.font = 'bold 12px Arial';
+                        ctx.textAlign = 'center';
+                        ctx.fillText('⚠ عناصر إضافية لا تدخل', canvas.width / 2, startY + sheetHeight + 15);
+                        return;
+                    }
+
+                    // Draw item
+                    ctx.fillStyle = colors[idx % colors.length];
+                    ctx.fillRect(x, y, itemWidth, itemHeight);
+                    ctx.strokeStyle = '#991b1b';
+                    ctx.lineWidth = 2;
+                    ctx.strokeRect(x, y, itemWidth, itemHeight);
+
+                    // Draw label
+                    ctx.fillStyle = '#1f2937';
+                    ctx.font = 'bold 12px Arial';
+                    ctx.textAlign = 'center';
+                    ctx.textBaseline = 'middle';
+                    const label = item.name.substring(0, 10);
+                    ctx.fillText(label, x + itemWidth / 2, y + itemHeight / 2);
+                    
+                    // Draw dimensions
+                    ctx.fillStyle = '#666666';
+                    ctx.font = '10px Arial';
+                    ctx.fillText(item.length + '×' + item.width, x + itemWidth / 2, y + itemHeight / 2 + 10);
+
+                    x += itemWidth;
+                    rowHeight = Math.max(rowHeight, itemHeight);
+                    itemsDrawn++;
+                }
+            });
+
+            // Draw waste areas (if any)
+            let wasteX = startX;
+            let wasteY = startY;
+            let totalUsedHeight = 0;
+
+            cuttingSession.items.forEach((item) => {
+                const itemsPerRow = Math.floor(sheetWidth / (item.length * scale));
+                const rows = Math.ceil(item.quantity / (itemsPerRow || 1));
+                const itemHeight = item.width * scale;
+                totalUsedHeight = Math.max(totalUsedHeight, rows * itemHeight);
+            });
+
+            // Draw remaining space as waste
+            const wasteHeight = sheetHeight - totalUsedHeight;
+            if (wasteHeight > 5) {
+                const wasteStartY = startY + totalUsedHeight;
+                ctx.fillStyle = 'rgba(239, 68, 68, 0.3)';
+                ctx.fillRect(startX, wasteStartY, sheetWidth, wasteHeight);
+                ctx.strokeStyle = '#dc2626';
+                ctx.lineWidth = 2;
+                ctx.setLineDash([5, 5]);
+                ctx.strokeRect(startX, wasteStartY, sheetWidth, wasteHeight);
+                ctx.setLineDash([]);
+
+                // Waste label
+                ctx.fillStyle = '#dc2626';
+                ctx.font = 'bold 14px Arial';
+                ctx.textAlign = 'center';
+                ctx.textBaseline = 'middle';
+                ctx.fillText('🔴 فاضلة', canvas.width / 2, wasteStartY + wasteHeight / 2);
+            }
+        }
+
+        function validateCutting() {
+            // Check basic requirements
+            if (!cuttingSession.currentSheet) {
+                alert('❌ اختر لوح أولاً');
+                return;
+            }
+            
+            if (cuttingSession.items.length === 0) {
+                alert('❌ أضف أصنافاً للقطع أولاً');
+                return;
+            }
+
+            const sheet = cuttingSession.currentSheet;
+            const sheetQty = parseInt(document.getElementById('cuttingSheetQty').value) || 1;
+
+            // 1. Add items to usedItems
+            cuttingSession.items.forEach(item => {
+                usedItems.push({
+                    id: Date.now() + Math.random(),
+                    name: item.name,
+                    length: item.length,
+                    width: item.width,
+                    thickness: item.thickness,
+                    itemQty: item.quantity,
+                    sheetQty: sheetQty,
+                    totalQuantity: item.quantity * sheetQty
+                });
+            });
+
+            // 1.5 If we're cutting from waste, reduce the quantity (not delete it all!)
+            const oldWasteId = sheet.isWaste ? sheet.wasteId : null;
+            let oldWasteInfo = null;  // Store info about the waste before modification
+            
+            if (oldWasteId) {
+                const wasteIndex = availableWaste.findIndex(w => w.id === oldWasteId);
+                if (wasteIndex !== -1) {
+                    const oldWaste = availableWaste[wasteIndex];
+                    const totalUsedQuantity = sheetQty; // How many waste pieces we used
+                    const remainingQuantity = (oldWaste.quantity || 0) - totalUsedQuantity;
+                    
+                    // Save the waste info before modifying
+                    oldWasteInfo = {
+                        originalSheet: oldWaste.originalSheet,
+                        length: oldWaste.length,
+                        width: oldWaste.width,
+                        area: oldWaste.area,
+                        remainingQuantity: remainingQuantity,
+                        totalQuantityBefore: oldWaste.quantity
+                    };
+                    
+                    console.log('Old waste quantity:', oldWaste.quantity, 'Used:', totalUsedQuantity, 'Remaining:', remainingQuantity);
+                    
+                    if (remainingQuantity <= 0) {
+                        // Delete if no quantity left
+                        console.log('Deleting waste - quantity ended');
+                        availableWaste.splice(wasteIndex, 1);
+                    } else {
+                        // Keep and update quantity
+                        console.log('Updating waste quantity to:', remainingQuantity);
+                        availableWaste[wasteIndex].quantity = remainingQuantity;
+                    }
+                }
+            }
+
+            // 2. Calculate waste - REALISTIC PACKING METHOD with ALL dimension waste
+            let wasteRecords = [];  // Track waste for each item type
+            let dimensionWastes = [];  // Track waste from cutting dimensions
+
+            cuttingSession.items.forEach(item => {
+                // How many pieces can physically fit on this sheet?
+                const piecesLengthwise = Math.floor(sheet.length / item.length);
+                const piecesWidthwise = Math.floor(sheet.width / item.width);
+                const possiblePieces = piecesLengthwise * piecesWidthwise;
+                
+                const usedPieces = item.quantity;
+                const wastePieces = Math.max(0, possiblePieces - usedPieces);
+                
+                console.log('Item:', item.name, '(' + item.length + '×' + item.width + ')');
+                console.log('  Sheet dimensions:', sheet.length, '×', sheet.width);
+                console.log('  Pieces: ' + piecesLengthwise + ' (length) × ' + piecesWidthwise + ' (width) = ' + possiblePieces);
+                console.log('  Used:', usedPieces, '| Complete waste pieces:', wastePieces);
+                
+                // Calculate dimension waste - ALL parts!
+                const usedLength = piecesLengthwise * item.length;
+                const usedWidth = piecesWidthwise * item.width;
+                const wasteLength = sheet.length - usedLength;  // Strip along length
+                const wasteWidth = sheet.width - usedWidth;    // Strip along width
+                
+                console.log('  Layout: ' + usedLength + '×' + usedWidth + ' used');
+                console.log('  Waste: Length strip(' + wasteLength + '×' + sheet.width + '), Width strip(' + sheet.length + '×' + wasteWidth + ')');
+                
+                // Add complete piece waste
+                if (wastePieces > 0) {
+                    wasteRecords.push({
+                        itemName: item.name,
+                        itemLength: item.length,
+                        itemWidth: item.width,
+                        wastePieces: wastePieces
+                    });
+                }
+                
+                // Add waste strips - BOTH length and width strips
+                // 1. Length waste strip (remainder along length)
+                if (wasteLength > 0) {
+                    dimensionWastes.push({
+                        type: 'length_strip',
+                        itemName: item.name,
+                        length: wasteLength,
+                        width: sheet.width,  // Full width
+                        quantity: 1
+                    });
+                    console.log('  ✓ Length waste: ' + wasteLength + '×' + sheet.width);
+                }
+                
+                // 2. Width waste strip (remainder along width, but only from used length)
+                if (wasteWidth > 0) {
+                    dimensionWastes.push({
+                        type: 'width_strip',
+                        itemName: item.name,
+                        length: usedLength,  // Only the used length part
+                        width: wasteWidth,
+                        quantity: 1
+                    });
+                    console.log('  ✓ Width waste: ' + usedLength + '×' + wasteWidth);
+                }
+            });
+
+            // 3. Add waste record (per item type) - MERGE with existing
+            wasteRecords.forEach(waste => {
+                // Check if this waste size already exists in availableWaste
+                const existingWaste = availableWaste.find(w =>
+                    w.length === waste.itemLength &&
+                    w.width === waste.itemWidth &&
+                    w.originalSheet === sheet.name
+                );
+
+                const wasteQty = waste.wastePieces * sheetQty;
+
+                if (existingWaste) {
+                    // Merge: add to existing quantity
+                    existingWaste.quantity = (existingWaste.quantity || 0) + wasteQty;
+                    console.log('Merged waste:', waste.itemName, 'New quantity:', existingWaste.quantity);
+                } else {
+                    // New waste entry
+                    availableWaste.push({
+                        id: Date.now() + Math.random() * 1000,
+                        originalSheet: sheet.name,
+                        length: waste.itemLength,
+                        width: waste.itemWidth,
+                        quantity: wasteQty,
+                        area: waste.itemLength * waste.itemWidth
+                    });
+                    console.log('Adding complete waste piece:', waste.itemName, 'Qty:', wasteQty);
+                }
+
+                // Also add to history
+                wasteData.push({
+                    id: Date.now() + Math.random(),
+                    sheetName: sheet.name,
+                    sheetLength: sheet.length,
+                    sheetWidth: sheet.width,
+                    sheetQty: sheetQty,
+                    wasteLength: waste.itemLength,
+                    wasteWidth: waste.itemWidth,
+                    areaPerSheet: waste.itemLength * waste.itemWidth,
+                    area: (waste.itemLength * waste.itemWidth * waste.wastePieces * sheetQty),
+                    quantity: waste.wastePieces * sheetQty,
+                    percentage: ((waste.wastePieces / (waste.wastePieces + 1)) * 100).toFixed(1)
+                });
+            });
+
+            // 3.1 Add dimension waste strips - MERGE with existing
+            dimensionWastes.forEach(waste => {
+                // Check if this waste size already exists in availableWaste
+                const existingDimensionWaste = availableWaste.find(w =>
+                    w.length === waste.length &&
+                    w.width === waste.width &&
+                    w.originalSheet === sheet.name
+                );
+
+                const wasteQty = waste.quantity * sheetQty;
+
+                if (existingDimensionWaste) {
+                    // Merge: add to existing quantity
+                    existingDimensionWaste.quantity = (existingDimensionWaste.quantity || 0) + wasteQty;
+                    console.log('Merged dimension waste:', waste.type, 'New quantity:', existingDimensionWaste.quantity);
+                } else {
+                    // New waste entry
+                    availableWaste.push({
+                        id: Date.now() + Math.random() * 1000,
+                        originalSheet: sheet.name,
+                        length: waste.length,
+                        width: waste.width,
+                        quantity: wasteQty,
+                        area: waste.length * waste.width
+                    });
+                    console.log('Adding dimension waste strip:', waste.type, waste.length + '×' + waste.width, 'Qty:', wasteQty);
+                }
+
+                // Also add to history
+                wasteData.push({
+                    id: Date.now() + Math.random(),
+                    sheetName: sheet.name,
+                    sheetLength: sheet.length,
+                    sheetWidth: sheet.width,
+                    sheetQty: sheetQty,
+                    wasteLength: waste.length,
+                    wasteWidth: waste.width,
+                    areaPerSheet: waste.length * waste.width,
+                    area: (waste.length * waste.width * waste.quantity * sheetQty),
+                    quantity: waste.quantity * sheetQty,
+                    percentage: '100.0'
+                });
+            });
+
+            // 3.5 If cutting from waste, also track the waste piece itself as waste
+            if (sheet.isWaste && oldWasteInfo && oldWasteInfo.remainingQuantity > 0) {
+                // Add the remaining waste piece to history
+                wasteData.push({
+                    id: Date.now() + Math.random(),
+                    sheetName: oldWasteInfo.originalSheet,
+                    sheetLength: oldWasteInfo.length,
+                    sheetWidth: oldWasteInfo.width,
+                    sheetQty: oldWasteInfo.remainingQuantity,
+                    wasteLength: oldWasteInfo.length,
+                    wasteWidth: oldWasteInfo.width,
+                    areaPerSheet: oldWasteInfo.area,
+                    area: oldWasteInfo.area * oldWasteInfo.remainingQuantity,
+                    quantity: oldWasteInfo.remainingQuantity,
+                    percentage: '100.0'
+                });
+                console.log('Adding remaining waste piece to history - Qty:', oldWasteInfo.remainingQuantity, 'Size:', oldWasteInfo.length + '×' + oldWasteInfo.width);
+            };
+
+            if (wasteRecords.length === 0) {
+                console.log('❌ NO WASTE - Perfect fit!');
+            } else {
+                console.log('✅ WASTE CALCULATED');
+            }
+
+            // 4. Reduce sheet quantity
+            if (!sheet.isWaste) {
+                // Find and update the sheet in sheetsData
+                for (let i = 0; i < sheetsData.length; i++) {
+                    if (sheetsData[i].id === sheet.id) {
+                        sheetsData[i].quantity = Math.max(0, (sheetsData[i].quantity || 0) - sheetQty);
+                        break;
+                    }
+                }
+            }
+
+            // 5. Save everything
+            saveToStorage();
+
+            // 6. Refresh all displays
+            displaySheets();
+            displayWaste();
+            displayUsedItems();
+            populateSelectors();
+            resetCutting();
+
+            // Show success
+            alert('✅ تم القطع والنقل بنجاح!');
+        }
+
+        function displayUsedItems() {
+            const tbody = document.getElementById('usedItemsTable');
+            tbody.innerHTML = usedItems.map(item => `
+                <tr>
+                    <td>${item.name}</td>
+                    <td>${item.length}</td>
+                    <td>${item.width}</td>
+                    <td>${item.thickness}</td>
+                    <td>${item.itemQty} × ${item.sheetQty} = ${item.totalQuantity}</td>
+                </tr>
+            `).join('');
+        }
+
+        function displayWaste() {
+            // Display available waste pieces (only those with quantity > 0)
+            console.log('displayWaste called - availableWaste:', availableWaste, 'wasteData:', wasteData);
+            
+            const tbody = document.getElementById('wasteTable');
+            if (!tbody) { console.error('ERROR: wasteTable element not found'); return; }
+            
+            const wasteRows = availableWaste
+                .filter(w => (w.quantity || 0) > 0);
+            console.log('Filtered waste rows:', wasteRows);
+            
+            tbody.innerHTML = wasteRows
+                .map(w => `
+                <tr>
+                    <td>${w.originalSheet}</td>
+                    <td>${parseFloat(w.length).toFixed(2)}×${parseFloat(w.width).toFixed(2)}</td>
+                    <td>${w.quantity}</td>
+                    <td>${(parseFloat(w.area) * w.quantity).toFixed(2)}</td>
+                    <td><button class="btn btn-danger" style="padding: 5px 10px; font-size: 11px;" onclick="deleteWaste(${w.id})">🗑 حذف</button></td>
+                </tr>
+            `).join('');
+            console.log('wasteTable rows rendered:', tbody.children.length);
+            
+            // Display waste history
+            const historyTbody = document.getElementById('wasteHistoryTable');
+            if (!historyTbody) { console.error('ERROR: wasteHistoryTable element not found'); return; }
+            
+            console.log('Rendering waste history, count:', wasteData.length);
+            historyTbody.innerHTML = wasteData.map(w => `
+                <tr>
+                    <td>${w.sheetName}</td>
+                    <td>${w.sheetLength}×${w.sheetWidth}</td>
+                    <td>${w.wasteLength}×${w.wasteWidth}</td>
+                    <td>${w.area.toFixed(2)} (${w.areaPerSheet.toFixed(2)} × ${w.sheetQty})</td>
+                    <td>${w.percentage}%</td>
+                </tr>
+            `).join('');
+            console.log('wasteHistoryTable rows rendered:', historyTbody.children.length);
+        }
+        
+        function deleteWaste(wasteId) {
+            if (confirm('هل تريد حذف هذه الفضلة؟')) {
+                availableWaste = availableWaste.filter(w => w.id !== wasteId);
+                saveToStorage();
+                displayWaste();
+                populateSelectors();
+            }
+        }
+
+        function resetCutting() {
+            cuttingSession = {
+                currentSheet: null,
+                items: [],
+                layout: []
+            };
+            document.getElementById('sheetSelector').value = '';
+            document.getElementById('itemSelector').value = '';
+            document.getElementById('cuttingSheetQty').value = 1;
+            document.getElementById('itemQty').value = 1;
+            updateCuttingDisplay();
+        }
+
+        // Import/Export simple CSV
+        function importItemsFromExcel() {
+            const input = document.getElementById('itemsImport');
+            const file = input.files[0];
+            if (!file) {
+                alert('يرجى اختيار ملف (CSV أو Excel)');
+                return;
+            }
+
+            const reader = new FileReader();
+            reader.onerror = (error) => {
+                alert('✗ خطأ في قراءة الملف: ' + error);
+            };
+            reader.onload = (e) => {
+                try {
+                    // بسيط: نقبل CSV أو نصوص مفصولة بفواصل
+                    const text = e.target.result;
+                    const lines = text.split('\n').filter(l => l.trim());
+                    
+                    if (lines.length < 2) {
+                        alert('⚠ الملف فارغ أو لا يحتوي على بيانات');
+                        return;
+                    }
+
+                    let added = 0;
+                    // تخطي الرأس واقرأ البيانات
+                    for (let i = 1; i < lines.length; i++) {
+                        const parts = lines[i].split(',');
+                        if (parts.length < 4) continue;
+                        
+                        const name = parts[0].trim();
+                        const length = parseFloat(parts[1]) || 0;
+                        const width = parseFloat(parts[2]) || 0;
+                        const thickness = parseFloat(parts[3]) || 0;
+                        
+                        if (name && length > 0 && width > 0 && thickness > 0) {
+                            itemsData.push({
+                                id: Date.now() + Math.random(),
+                                name,
+                                length,
+                                width,
+                                thickness,
+                                density: 7.8
+                            });
+                            added++;
+                        }
+                    }
+
+                    if (added > 0) {
+                        saveToStorage();
+                        displayItems();
+                        populateSelectors();
+                        input.value = '';
+                        alert('✓ تم استيراد ' + added + ' صنف بنجاح');
+                    } else {
+                        alert('✗ لم يتم العثور على بيانات صحيحة في الملف');
+                    }
+                } catch (error) {
+                    alert('✗ خطأ في معالجة الملف: ' + error.message);
+                }
+            };
+            reader.readAsText(file);
+        }
+
+        // Note: exportItemsToExcel, exportSheetsToExcel, exportWasteToExcel are defined in head
+
+        function importReferenceFromExcel() {
+            const input = document.getElementById('referenceImport');
+            const file = input.files[0];
+            if (!file) {
+                alert('يرجى اختيار ملف');
+                return;
+            }
+
+            const reader = new FileReader();
+            reader.onerror = (error) => {
+                alert('✗ خطأ في قراءة الملف: ' + error);
+            };
+            reader.onload = (e) => {
+                try {
+                    const text = e.target.result;
+                    const lines = text.split('\n').filter(l => l.trim());
+                    
+                    if (lines.length < 2) {
+                        alert('⚠ الملف فارغ أو لا يحتوي على بيانات');
+                        return;
+                    }
+
+                    let added = 0;
+                    for (let i = 1; i < lines.length; i++) {
+                        const parts = lines[i].split(',');
+                        if (parts.length < 4) continue;
+                        
+                        const name = parts[0].trim();
+                        const length = parseFloat(parts[1]) || 0;
+                        const width = parseFloat(parts[2]) || 0;
+                        const thickness = parseFloat(parts[3]) || 0;
+                        
+                        if (name && length > 0 && width > 0 && thickness > 0) {
+                            itemsData.push({
+                                id: Date.now() + Math.random(),
+                                name,
+                                length,
+                                width,
+                                thickness,
+                                density: 7.8
+                            });
+                            added++;
+                        }
+                    }
+
+                    if (added > 0) {
+                        saveToStorage();
+                        displayItems();
+                        populateSelectors();
+                        input.value = '';
+                        alert('✓ تم استيراد ' + added + ' صنف بنجاح');
+                    } else {
+                        alert('✗ لم يتم العثور على بيانات صحيحة في الملف');
+                    }
+                } catch (error) {
+                    alert('✗ خطأ في معالجة الملف: ' + error.message);
+                }
+            };
+            reader.readAsText(file);
+        }
+
+        function exportReferenceToExcel() {
+            const data = itemsData.map(item => ({
+                'الصنف': item.name,
+                'الطول (سم)': item.length,
+                'العرض (سم)': item.width,
+                'السمك (سم)': item.thickness,
+                'الكثافة': item.density
+            }));
+
+            const ws = XLSX.utils.json_to_sheet(data);
+            const wb = XLSX.utils.book_new();
+            XLSX.utils.book_append_sheet(wb, ws, 'الأصناف');
+            XLSX.writeFile(wb, 'مرجع_الأصناف.xlsx');
+        }
+
+        // Export functions
+        function downloadCSV(filename, data, headers) {
+            let csv = headers.join(',') + '\n';
+            data.forEach(row => {
+                csv += headers.map(header => {
+                    let val = row[header] || '';
+                    // Escape quotes and wrap in quotes if contains comma
+                    val = String(val).replace(/"/g, '""');
+                    if (String(val).includes(',')) val = '"' + val + '"';
+                    return val;
+                }).join(',') + '\n';
+            });
+            
+            const blob = new Blob(['\uFEFF' + csv], {type: 'text/csv;charset=utf-8;'});
+            const link = document.createElement('a');
+            link.href = URL.createObjectURL(blob);
+            link.download = filename;
+            link.click();
+        }
+
+        function exportItemsToExcel() {
+            if (itemsData.length === 0) {
+                alert('⚠ لا توجد أصناف للتصدير');
+                return;
+            }
+            const data = itemsData.map(item => ({
+                'الصنف': item.name,
+                'الطول': item.length,
+                'العرض': item.width,
+                'السمك': item.thickness,
+                'الكثافة': item.density || 7.8
+            }));
+            downloadCSV('الأصناف.csv', data, ['الصنف', 'الطول', 'العرض', 'السمك', 'الكثافة']);
+            alert('✓ تم تصدير الأصناف بنجاح');
+        }
+
+        function exportSheetsToExcel() {
+            if (sheetsData.length === 0) {
+                alert('⚠ لا توجد ألواح للتصدير');
+                return;
+            }
+            const data = sheetsData.map(sheet => ({
+                'الصنف': sheet.name,
+                'الطول': sheet.length,
+                'العرض': sheet.width,
+                'السمك': sheet.thickness,
+                'الكمية': sheet.quantity || 0,
+                'التاريخ': sheet.date || ''
+            }));
+            downloadCSV('الألواح.csv', data, ['الصنف', 'الطول', 'العرض', 'السمك', 'الكمية', 'التاريخ']);
+            alert('✓ تم تصدير الألواح بنجاح');
+        }
+
+        function exportWasteToExcel() {
+            if (availableWaste.length === 0) {
+                alert('⚠ لا توجد فضالات للتصدير');
+                return;
+            }
+            const data = availableWaste
+                .filter(w => (w.quantity || 0) > 0)
+                .map(waste => ({
+                    'اللوح الأصلي': waste.originalSheet,
+                    'الطول': waste.length,
+                    'العرض': waste.width,
+                    'الكمية': waste.quantity,
+                    'المساحة': (waste.area * waste.quantity).toFixed(2)
+                }));
+            downloadCSV('الفضالات.csv', data, ['اللوح الأصلي', 'الطول', 'العرض', 'الكمية', 'المساحة']);
+            alert('✓ تم تصدير الفضالات بنجاح');
+        }
+    </script>
+</body>
+</html>
